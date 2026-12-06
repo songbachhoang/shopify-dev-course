@@ -142,14 +142,18 @@ There are two other ways in. A product can point at metaobjects through a `metao
 
 **Product CSV.** A metafield column header is `Name (product.metafields.namespace.key)`, for example `Tier (product.metafields.custom.tier)`; the plain `product.metafields.custom.tier` also works. List values are separated by semicolons, and references use global IDs: `gid://shopify/Product/123; gid://shopify/Product/456`. The Help Center's list of CSV-supported types (article "Using CSV files to import and export products", checked December 2026) includes `single_line_text_field`, `list.product_reference` and `list.metaobject_reference`, but not `list.single_line_text_field` or `json`. Plan to fill `play_style` and `fit_ranges` with the bulk editor or `metafieldsSet`. Variant metafields aren't in the product CSV at all.
 
-**Admin GraphQL from the CLI.** Shopify CLI 5 can run Admin API operations against a store directly. Authenticate once with the scopes you need, then execute files:
+**Admin GraphQL from the CLI.** Shopify CLI 5 can run Admin API operations against a store directly. Both commands run in Terminal.
+
+Authenticate once, with the scopes you need. A browser window opens and asks you to approve the access; approve it, then come back to Terminal:
 
 ```bash
-shopify store auth --store branch-play-demo.myshopify.com \
-  --scopes read_products,write_products,write_metaobject_definitions,write_metaobjects
+shopify store auth --store branch-play-demo.myshopify.com --scopes read_products,write_products,write_metaobject_definitions,write_metaobjects
+```
 
-shopify store execute --store branch-play-demo.myshopify.com \
-  --query-file graphql/create-play-style.graphql --allow-mutations
+Then run an operation saved in a file. Run this from the folder that contains `graphql/`:
+
+```bash
+shopify store execute --store branch-play-demo.myshopify.com --query-file graphql/create-play-style.graphql --allow-mutations
 ```
 
 Mutations are refused unless you pass `--allow-mutations`, which is a sensible default. `shopify store graphiql --store …` opens a local GraphiQL to explore first. (Inside an app project, `shopify app execute` does the same with the app's credentials.)

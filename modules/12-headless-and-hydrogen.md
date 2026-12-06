@@ -155,11 +155,12 @@ Saying this well in an interview shows you weigh cost, team and evidence before 
 
 ### Warm-up (20 min): a tokenless query
 
-1. In a terminal, save a query to a file and send it with no token:
+1. In Terminal, from any scratch folder, save a query to a file:
    ```bash
-   cat > products.graphql <<'EOF'
-   { products(first: 3) { nodes { title handle } } }
-   EOF
+   echo '{ products(first: 3) { nodes { title handle } } }' > products.graphql
+   ```
+   Then send it with no token. This is one command over three lines (the `\` at the end of a line continues it), so paste all three lines together. It needs `jq` (`brew install jq`):
+   ```bash
    jq -n --rawfile q products.graphql '{query: $q}' \
      | curl -s -X POST "https://branch-play-demo.myshopify.com/api/2026-10/graphql.json" \
          -H "Content-Type: application/json" -d @- | jq
@@ -179,9 +180,12 @@ Tokenless access covers products and collections but not metafields, so expect t
 1. In the admin, install the **Headless** sales channel, then **Add storefront** and name it "Course API". Open its Storefront API settings, check the permissions include products and metaobjects, and copy the **public** token.
 2. Publish the gaming products to the Headless channel (bulk-edit sales channels in Products).
 3. In Settings → Custom data → Products, give the `custom.play_style`, `custom.fits_desks` and `custom.tier` definitions Storefront API access.
-4. Save the `GamingChairs` query from the Concepts section to `gaming.graphql`. Send it with your public token:
+4. Save the `GamingChairs` query from the Concepts section to `gaming.graphql`. In Terminal, in the same folder, put your public token in a variable for this window only. Replace `paste-your-token-here` with the token, and don't save it in any file you commit:
    ```bash
-   export SF_TOKEN=...   # public token; never commit it
+   export SF_TOKEN=paste-your-token-here
+   ```
+   Then send the query (one command over four lines; paste them together):
+   ```bash
    jq -n --rawfile q gaming.graphql '{query: $q}' \
      | curl -s -X POST "https://branch-play-demo.myshopify.com/api/2026-10/graphql.json" \
          -H "Content-Type: application/json" \

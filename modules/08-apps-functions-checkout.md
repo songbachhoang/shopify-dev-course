@@ -25,13 +25,26 @@ An app is a configuration (`shopify.app.toml`), optionally a web app, and **exte
 
 Apps live in your organization on the **Dev Dashboard** (`dev.shopify.com`). You create and run them with the CLI:
 
-```bash
-shopify app init --template none --name branch-play-functions   # extension-only app
-cd branch-play-functions
-shopify app generate extension --template discount --flavor vanilla-js --name setup-discount
-shopify app dev --store branch-play-demo.myshopify.com          # build, install, watch
-shopify app deploy                                               # release a new app version
-```
+1. In Terminal, go to the folder where you keep projects (an app is its own project, not part of a theme), then create an app with no web UI, only extensions:
+   ```bash
+   shopify app init --template none --name branch-play-functions
+   ```
+2. Move into the new app's folder. Every `shopify app` command below runs from here:
+   ```bash
+   cd branch-play-functions
+   ```
+3. Add a discount Function to the app:
+   ```bash
+   shopify app generate extension --template discount --flavor vanilla-js --name setup-discount
+   ```
+4. Build it, install it on the dev store, and rebuild on every save. This keeps running until Ctrl+C:
+   ```bash
+   shopify app dev --store branch-play-demo.myshopify.com
+   ```
+5. When it works, release it as a new app version (in a second Terminal window, from the same folder):
+   ```bash
+   shopify app deploy
+   ```
 
 `--template none` gives an app with no web UI, enough for Functions; `reactRouter` adds an embedded admin app. The result:
 

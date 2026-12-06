@@ -36,22 +36,37 @@ shopify store create dev --name "Branch Play demo" --plan plus --country CA
 When `shopify theme dev` asks for a password, it wants the **storefront** password. You can pass it once with `--store-password` or the `SHOPIFY_FLAG_STORE_PASSWORD` environment variable.
 
 ### Installing and signing in
-Shopify CLI is a Node package (Node 22.12+ and Git 2.28+ are required):
+Shopify CLI is a Node package (Node 22.12+ and Git 2.28+ are required). You run these in Terminal, from any folder. See [Running the commands](../README.md#running-the-commands) if you haven't used Terminal much.
+
+First check whether it's already installed:
 
 ```bash
-npm install -g @shopify/cli@latest     # or: brew tap shopify/shopify && brew install shopify-cli
-shopify version                        # this course uses 5.2.1
+shopify version
 ```
+
+If that prints a version number (this course uses 5.2.1), skip the install. If it says `command not found`, install it:
+
+```bash
+npm install -g @shopify/cli@latest
+```
+
+Then run `shopify version` again to confirm. (Homebrew works too: `brew tap shopify/shopify`, then `brew install shopify-cli`.)
 
 There's no separate login step for themes. The first theme command you run with `--store` opens a browser to sign in, then the CLI remembers the store. `shopify auth logout` signs you out, and also **deletes your development themes**, so don't use it as a "reset".
 
 ### Starting a theme: `theme init`
-`shopify theme init` clones a starter theme from Git:
+`shopify theme init` clones a starter theme from Git into a new folder, inside whichever folder Terminal is in. **You don't need to run these:** both themes already exist (see below). This is how they were made.
+
+Skeleton, the default starter (minimal, good for learning):
 
 ```bash
-shopify theme init course-theme                     # Skeleton (default): minimal, for learning
-shopify theme init branch-theme \
-  --clone-url https://github.com/Shopify/horizon.git --latest   # Horizon: Shopify's flagship
+shopify theme init course-theme
+```
+
+Horizon, Shopify's flagship theme:
+
+```bash
+shopify theme init branch-theme --clone-url https://github.com/Shopify/horizon.git --latest
 ```
 
 **Skeleton** is a teaching theme: a handful of sections, two blocks, three snippets. That's why the exercises use it. **Horizon** is what a real store would start from today: theme blocks everywhere, nested groups, a hundred block files. You already have both: [course-theme/](../course-theme/) (Skeleton 1.0.0) and [branch-theme/](https://github.com/Shopify/horizon/tree/c531fd5bb8904e7f871c308b15c64a7cb0de8e20/) (Horizon 4.5.0).
@@ -80,10 +95,19 @@ A store holds a library of themes. Each has a **role**:
 
 ### Previewing locally: `theme dev`
 
+In Terminal, go to the folder you cloned this repository into. If it's in your home folder, that's:
+
 ```bash
-cd shopify-course   # the root of this repository
+cd ~/shopify-course
+```
+
+Then start the preview:
+
+```bash
 shopify theme dev --store branch-play-demo.myshopify.com --path course-theme --port 9293
 ```
+
+The first time, a browser window opens to sign in to Shopify, then Terminal asks for the **storefront** password. When it prints a `http://127.0.0.1:9293` link, open it in your browser. This command keeps running: leave that Terminal window open, and press Ctrl+C there when you're done.
 
 This uploads the folder to your development theme, then serves a local proxy at `http://127.0.0.1:9293` that renders your theme with the store's real products. While it runs:
 
@@ -96,14 +120,48 @@ This uploads the folder to your development theme, then serves a local proxy at 
 
 ### Moving code around: push, pull, publish, share
 
+Run these in Terminal from inside the theme folder (for the sandbox: `cd ~/shopify-course/course-theme`). Each one is a separate command; you won't need them all at once.
+
+Create a **new** unpublished theme called "Course sandbox" from your folder:
+
 ```bash
-shopify theme push --unpublished --theme "Course sandbox"  # create a NEW unpublished theme with that name
-shopify theme push --theme "Course sandbox"                # update it later (by name or ID)
-shopify theme push --theme 123456789 --only "sections/*.liquid"   # upload a subset
-shopify theme push --strict ...                            # refuse to push if Theme Check has errors
-shopify theme pull --live --only "templates/*.json"        # download the live theme's JSON templates
-shopify theme publish --theme "Course sandbox"             # make it live (asks to confirm)
-shopify theme share                                        # new unpublished theme, random name, preview link
+shopify theme push --unpublished --theme "Course sandbox"
+```
+
+Update that theme later (by name or by its ID):
+
+```bash
+shopify theme push --theme "Course sandbox"
+```
+
+Upload only some files, here just the section files, to a theme by ID:
+
+```bash
+shopify theme push --theme 123456789 --only "sections/*.liquid"
+```
+
+Refuse to push if Theme Check finds errors:
+
+```bash
+shopify theme push --theme "Course sandbox" --strict
+```
+
+Download the live theme's JSON templates (the files merchants change in the editor):
+
+```bash
+shopify theme pull --live --only "templates/*.json"
+```
+
+Make the sandbox the live theme (it asks you to confirm):
+
+```bash
+shopify theme publish --theme "Course sandbox"
+```
+
+Create a throwaway unpublished theme with a random name and get a preview link:
+
+```bash
+shopify theme share
 ```
 
 **Gotcha:** `push` without `--nodelete` deletes remote files that don't exist locally. `push` to the live theme requires `--allow-live` in scripts, for good reason.
@@ -184,7 +242,7 @@ Then `shopify theme dev -e sandbox`. Each table can set any flag of the command 
    `shopify theme push --unpublished --theme "Course sandbox" --path course-theme --store branch-play-demo.myshopify.com`
    Run `shopify theme list --role unpublished` and note its ID.
 5. Create `course-theme/shopify.theme.toml` with an environment named `sandbox` (store and port). From inside `course-theme/`, run `shopify theme dev -e sandbox` and check that it starts on port 9293 without you typing the store.
-6. Commit: `git add -A && git commit -m "Sandbox: hello-world heading, CLI environment"`.
+6. Commit. The sandbox is part of the course repository, so run these from the `shopify-course` folder (`cd ~/shopify-course`), one at a time: `git add course-theme`, then `git commit -m "Sandbox: hello-world heading, CLI environment"`.
 
 <details><summary>Hint</summary>
 
@@ -193,13 +251,13 @@ Then `shopify theme dev -e sandbox`. Each table can set any flag of the command 
 - Run `-e` commands from the folder that contains `shopify.theme.toml`. The `path` key is ignored inside an environment.
 </details>
 
-**Done when:** `shopify theme list` shows "Course sandbox" as unpublished; the sandbox preview shows "Branch Play sandbox"; `shopify theme check --path course-theme` reports no offenses; `git log` in `course-theme/` shows your commit with `shopify.theme.toml` in it.
+**Done when:** `shopify theme list` shows "Course sandbox" as unpublished; the sandbox preview shows "Branch Play sandbox"; `shopify theme check --path course-theme` reports no offenses; `git log --stat -1` (from `shopify-course/`) shows your commit with `course-theme/shopify.theme.toml` in it.
 
 ### Stretch (optional)
 1. **See drift happen.** Open Course sandbox in the theme editor (Online Store → Themes → Course sandbox → Customize). Add the "Custom section" to the home page and save.
 2. Run `shopify theme pull --theme "Course sandbox" --only "templates/index.json" --path course-theme`, then `git diff`. That diff is drift: a change made on the store that your repo didn't know about.
 3. Decide what to do with it (commit as "Sync editor changes", or discard) and write one paragraph in PROGRESS.md on which drift strategy you'd recommend for Branch, and why.
-4. Optional: push `course-theme` to a new **private** GitHub repo and connect it with **Add theme → Connect from GitHub**. Make an editor change and watch the commit appear.
+4. Optional: give the sandbox its own private GitHub repo (the steps are in [Module 11, Build 1](11-shipping-like-a-team.md#build-1-30-min-the-sandbox-on-github-you-run-these)) and connect it with **Add theme → Connect from GitHub**. Make an editor change and watch the commit appear.
 
 **Done when:** you have a `git diff` that came from the theme editor, and a written recommendation.
 

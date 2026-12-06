@@ -30,6 +30,24 @@ Each module follows the same shape:
 
 Only one `shopify theme dev` can run against the store at a time, because they share the development theme. Stop one preview before starting the other.
 
+## Running the commands
+
+Every grey box marked as a shell command is something you type into **Terminal** (on a Mac: Applications → Utilities → Terminal).
+
+The commands assume the course is cloned into your home folder as `shopify-course`:
+
+```bash
+git clone https://github.com/songbachhoang/shopify-dev-course.git ~/shopify-course
+```
+
+If yours lives somewhere else, replace `~/shopify-course` with that path wherever it appears.
+
+- **One box is one command.** Copy it, paste it into Terminal, press Return, and wait for the prompt (the line ending in `%`) to come back before the next one.
+- **Check which folder you're in first.** Most commands only work inside a project folder. The text before each box says which folder, and `pwd` prints the one you're in now.
+- **Text after `#` is not part of a command.** The course doesn't put comments inside command boxes, because zsh (the Mac's shell) passes a pasted `#` to the command instead of ignoring it.
+- **Commands that keep running** (`shopify theme dev`, `shopify app dev`) take over that Terminal window until you press Ctrl+C. Open a second window for anything else.
+- **A browser window may open.** The first command that talks to the store asks you to sign in to Shopify. Finish that in the browser, then come back to Terminal.
+
 ## Modules
 
 | # | Module | Time | You'll build |

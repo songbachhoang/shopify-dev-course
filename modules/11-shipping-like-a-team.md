@@ -62,11 +62,17 @@ What you need to know about it:
 
 Every pull request should link to a theme on the real store, with real products. The CLI gives you two kinds:
 
-```bash
-# A hidden development theme, found again by name on later pushes
-shopify theme push --development --development-context pr-42 --json
+Both run from the theme folder. In CI, the workflow runs them for you.
 
-# A normal unpublished theme in the library (a new one on every run)
+A hidden development theme, found again by name on later pushes:
+
+```bash
+shopify theme push --development --development-context pr-42 --json
+```
+
+A normal unpublished theme in the library (a new one on every run):
+
+```bash
 shopify theme push --unpublished --theme "PR 42: gaming hero" --json
 ```
 
@@ -158,20 +164,40 @@ All of this runs against the sandbox. Don't connect the capstone theme or push t
 
 ### Build 1 (30 min): the sandbox on GitHub (you run these)
 
-1. Create a private repository and push the existing history:
+The sandbox lives inside this course's repository, but Shopify's GitHub connection expects the theme at the top of its own repository. So you copy it out once and give the copy its own repo. In Terminal, one command at a time (the paths assume the course is cloned into your home folder):
+
+1. Copy the sandbox theme into its own folder:
    ```bash
-   cd course-theme   # from the shopify-course folder
-   git branch -m master main
+   cp -R ~/shopify-course/course-theme ~/course-theme
+   ```
+   Move into the copy. Every command for the rest of this module runs from here:
+   ```bash
+   cd ~/course-theme
+   ```
+   Start a Git repository on a `main` branch:
+   ```bash
+   git init -b main
+   ```
+   Stage every file:
+   ```bash
+   git add -A
+   ```
+   Make the first commit:
+   ```bash
+   git commit -m "Sandbox theme"
+   ```
+   Create a private GitHub repository and push to it. This needs the GitHub CLI, signed in once with `gh auth login`:
+   ```bash
    gh repo create course-theme --private --source . --remote origin --push
    ```
 2. Check that `.gitignore` covers `.shopify/` and any `.env` file, and that no `shopify.theme.toml` in the history contains a `password` line.
 3. Optional: connect `main` from the admin (Online Store → Themes → Add theme → Connect from GitHub). Leave it unpublished.
 
-**Done when:** the repo exists on GitHub, private, with your module commits in its history.
+**Done when:** `gh repo view course-theme` shows a private repository, and its files start with `layout/`, `sections/` and the other theme folders at the top level.
 
 ### Build 2 (1 h): Theme Check on every pull request
 
-1. Add `.github/workflows/theme-check.yml` that runs on `pull_request` and uses `shopify/theme-check-action@v2` with your theme root and `token: ${{ github.token }}`.
+1. Add `.github/workflows/theme-check.yml` that runs on `pull_request` and uses `shopify/theme-check-action@v2` with `theme_root: .` (the theme is at the top of this repo) and `token: ${{ github.token }}`.
 2. Push it on a branch, open a PR, and watch it pass.
 3. On another branch, break something on purpose (a `{% if %}` with no `{% endif %}`) and open a PR. The check should fail with an annotation on the line.
 4. In GitHub → Settings → Branches, protect `main`: require the Theme Check status and a pull request before merging.
@@ -186,7 +212,7 @@ The README's example uses `on: [push]`; change it to `pull_request`. The `base: 
 
 ### Build 3 (1 h): a preview theme per branch
 
-1. Locally first: `shopify theme push --development --development-context "$(git branch --show-current)" --json --path course-theme`. Open the `previewUrl`. Push again and check that the same theme ID is reused.
+1. Locally first, from `~/course-theme`: `shopify theme push --development --development-context "$(git branch --show-current)" --json`. Open the `previewUrl`. Push again and check that the same theme ID is reused.
 2. Install the Theme Access app on the dev store and create a password for yourself. Save it as the repo secret `SHOPIFY_CLI_THEME_TOKEN`, and `branch-play-demo.myshopify.com` as `SHOPIFY_FLAG_STORE`.
 3. Add `.github/workflows/preview.yml`: on `pull_request`, install the CLI, run the push with `--development-context "pr-${{ github.event.number }}" --strict --json`, and post the preview link as a PR comment.
 4. Open a PR and click the link.
